@@ -20,7 +20,20 @@ assert.equal(boot({light:true}).saved().theme,'paper');
 assert.equal(boot({theme:'invalid',wallpaper:'invalid'}).saved().wallpaper,'none');
 app.run('prefs.date=false;apply()');assert.equal(app.nodes['date-header'].hidden,true);
 app.run('render(new Date(2026,8,18,0,0,0))');assert.equal(app.nodes.day.textContent,'Friday');assert.equal(app.run('previous.hours'),'12');
+assert.equal(app.nodes['date-calendar'].value,'english');
+app.nodes['date-calendar'].onchange({target:{value:'nepali'}});
+assert.equal(app.saved().calendar,'nepali');
+app.run('render(new Date(2026,3,14,0,0,0))');assert.equal(app.nodes.date.textContent,'Baisakh 1, 2083 BS');
+app.run('render(new Date(2026,8,18,0,0,0))');assert.equal(app.nodes.date.textContent,'Ashwin 2, 2083 BS');
+app.nodes['date-calendar'].onchange({target:{value:'english'}});
+app.run('render(new Date(2026,8,18,0,0,0))');
+assert.equal(app.nodes.date.textContent,'September 18, 2026');
+assert.equal(boot({calendar:'invalid'}).nodes['date-calendar'].value,'english');
 const html=fs.readFileSync('index.html','utf8');assert(html.indexOf('id="date-header"')<html.indexOf('id="hours"'));
+for (const platform of ['Windows','macOS','Linux']) {
+ const platformHtml=fs.readFileSync(require('node:path').join(__dirname,`../${platform}/index.html`),'utf8');
+ assert(platformHtml.includes('id="date-calendar"'));
+}
 app.run('setCard("minutes","41")');
 const digits=app.nodes.minutes.digits;
 assert.equal(digits.children.length,5);

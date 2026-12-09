@@ -25,6 +25,7 @@ The clock works offline, requires no account, and keeps your preferences on your
 
 - **Animated flip display** — large hour and minute cards with optional seconds, weekday, and date.
 - **Flexible time format** — switch between 12-hour and 24-hour time using your computer's local timezone.
+- **Date calendar** — choose either the English Gregorian date or the Nepali Bikram Sambat date.
 - **10 themes and 10 wallpapers** — combine a clock palette with a built-in background.
 - **Custom image backgrounds** — choose your own JPG, PNG, WebP, or AVIF image.
 - **Adaptive glass cards** — frosted cards with colors that adapt to your wallpaper, plus adjustable opacity and blur.
@@ -36,7 +37,7 @@ The clock works offline, requires no account, and keeps your preferences on your
 
 ## Make it your own
 
-Use a plain dark background for a minimal desk clock, pair warm digits with a gradient wallpaper, or add a photo and translucent glass cards. Settings let you adjust clock size, animation, seconds, and date visibility. The clock also respects your system's reduced-motion preference.
+Use a plain dark background for a minimal desk clock, pair warm digits with a gradient wallpaper, or add a photo and translucent glass cards. Settings let you choose the English or Nepali date calendar, and adjust clock size, animation, seconds, and date visibility. Only the selected calendar's date appears on the display. The clock also respects your system's reduced-motion preference.
 
 Custom images stay on your device and are never uploaded. Images up to **25 MB** are resized to a maximum dimension of **2560 pixels** before being saved locally.
 

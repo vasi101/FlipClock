@@ -16,15 +16,27 @@ const wallpapers = [
   ["ocean", "Deep sea"], ["forest", "Woodland"], ["desert", "Dunes"],
   ["cosmos", "Cosmos"], ["mist", "Mist"], ["ember", "Ember"], ["grid", "Grid"]
 ];
-const defaults = { format: false, seconds: true, date: true, animate: true, size: 100, light: false, theme: "", wallpaper: "none" };
+const defaults = { format: false, seconds: true, date: true, calendar: "english", animate: true, size: 100, light: false, theme: "", wallpaper: "none" };
 let prefs = { ...defaults };
 try { const saved = JSON.parse(localStorage.getItem("flip-clock") || "{}"); for (const key of Object.keys(defaults)) if (typeof saved[key] === typeof defaults[key]) prefs[key] = saved[key]; } catch {}
 prefs.size = Math.max(60, Math.min(120, prefs.size));
+if (!["english", "nepali"].includes(prefs.calendar)) prefs.calendar = "english";
 if (!themes.some(item => item[0] === prefs.theme)) prefs.theme = prefs.light ? "paper" : "midnight";
 if (prefs.wallpaper !== "custom" && !wallpapers.some(item => item[0] === prefs.wallpaper)) prefs.wallpaper = "none";
 const $ = id => document.getElementById(id);
 const previous = {};
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const nepaliMonths = ["Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
+const nepali2083MonthDays = [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30];
+const nepali2083Start = Date.UTC(2026, 3, 14);
+function nepaliDate(now) {
+  const localMidnight = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  let remaining = Math.round((localMidnight - nepali2083Start) / 86400000);
+  if (remaining < 0 || remaining >= 365) return null;
+  let month = 0;
+  while (remaining >= nepali2083MonthDays[month]) remaining -= nepali2083MonthDays[month++];
+  return `${nepaliMonths[month]} ${remaining + 1}, 2083 BS`;
+}
 function half(value, position, flap = false) {
   const element = document.createElement("div");
   element.className = `half ${position}${flap ? " flap" : ""}`;
@@ -59,7 +71,8 @@ function render(now = new Date()) {
   setCard("minutes", String(now.getMinutes()).padStart(2, "0"));
   $("seconds").textContent = String(now.getSeconds()).padStart(2, "0");
   $("period").textContent = prefs.format ? "" : hours < 12 ? "AM" : "PM";
-  $("date").textContent = now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const englishDate = now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  $("date").textContent = prefs.calendar === "nepali" ? nepaliDate(now) ?? englishDate : englishDate;
   $("day").textContent = now.toLocaleDateString("en-US", { weekday: "long" });
   $("accessible-time").dateTime = now.toISOString();
   $("accessible-time").textContent = now.toLocaleString();
@@ -79,6 +92,7 @@ function apply() {
   $("date").hidden = $("day").hidden = !prefs.date;
   $("date-header").hidden = !prefs.date;
   for (const [id, key] of Object.entries({ format: "format", "show-seconds": "seconds", "show-date": "date", animate: "animate" })) $(id).checked = prefs[key];
+  $("date-calendar").value = prefs.calendar;
   $("size").value = prefs.size;
   try { localStorage.setItem("flip-clock", JSON.stringify(prefs)); } catch {}
   render();
@@ -87,6 +101,7 @@ function toggleSettings(force) { const open = force ?? $("settings").hidden; $("
 $("settings-toggle").onclick = () => toggleSettings();
 $("close-settings").onclick = () => toggleSettings(false);
 for (const [id, key] of Object.entries({ format: "format", "show-seconds": "seconds", "show-date": "date", animate: "animate" })) $(id).onchange = event => { prefs[key] = event.target.checked; apply(); };
+$("date-calendar").onchange = event => { prefs.calendar = event.target.value; apply(); };
 $("size").oninput = event => { prefs.size = Number(event.target.value); apply(); };
 function theme() { prefs.theme = themes[(themes.findIndex(item => item[0] === prefs.theme) + 1) % themes.length][0]; apply(); }
 $("theme").onclick = theme;

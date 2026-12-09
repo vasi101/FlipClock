@@ -6,7 +6,7 @@ test_dir=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/flip-clock-install-test.XXXXXX")
 /usr/bin/ditto -x -k "$archive" "$test_dir/extracted"
 payload="$test_dir/extracted/Flip Clock macOS"
 [ -x "$payload/Install macOS.command" ]
-/usr/bin/lipo -verify_arch x86_64 arm64 "$payload/Flip Clock.app/Contents/MacOS/Flip Clock"
+/usr/bin/lipo "$payload/Flip Clock.app/Contents/MacOS/Flip Clock" -verify_arch x86_64 arm64
 install_home="$test_dir/user"
 export FLIP_CLOCK_INSTALL_HOME="$install_home"
 export FLIP_CLOCK_NO_LAUNCH=1
